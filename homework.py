@@ -51,8 +51,7 @@ def check_tokens() -> bool:
             'Программа принудительно остановлена.',
             ', '.join(missing),
         )
-        return False
-    return True
+    return not missing
 
 
 def send_message(bot, message: str) -> None:
@@ -69,7 +68,7 @@ def send_message(bot, message: str) -> None:
     try:
         bot.send_message(TELEGRAM_CHAT_ID, message)
         logging.debug('Бот отправил сообщение: "%s"', message)
-    except Exception as error:
+    except (telebot.apihelper.ApiException, requests.RequestException) as error:
         raise TelegramSendMessageError(
             f'Сбой при отправке сообщения в Telegram: {error}'
         ) from error
@@ -89,6 +88,9 @@ def get_api_answer(timestamp: int) -> dict:
         APIResponseError: если эндпоинт вернул код, отличный от 200.
     """
     params = {'from_date': timestamp}
+    logging.debug(
+        'Начат запрос к эндпоинту %s с параметрами %s', ENDPOINT, params
+    )
     try:
         response = requests.get(ENDPOINT, headers=HEADERS, params=params)
     except requests.RequestException as error:
@@ -103,6 +105,10 @@ def get_api_answer(timestamp: int) -> dict:
             f'{response.status_code}'
         )
 
+    logging.debug(
+        'Запрос к эндпоинту %s с параметрами %s успешно завершён',
+        ENDPOINT, params,
+    )
     return response.json()
 
 
@@ -120,6 +126,8 @@ def check_response(response: dict) -> list:
             не список.
         KeyError: если в ответе отсутствует ключ 'homeworks'.
     """
+    logging.debug('Начата проверка ответа API')
+
     if not isinstance(response, dict):
         raise TypeError(
             f'Ответ API должен быть словарём, '
@@ -136,6 +144,7 @@ def check_response(response: dict) -> list:
             f'получен {type(homeworks).__name__}'
         )
 
+    logging.debug('Проверка ответа API успешно завершена')
     return homeworks
 
 
@@ -152,6 +161,8 @@ def parse_status(homework: dict) -> str:
         KeyError: если в словаре нет ключей 'homework_name' или 'status'.
         UnexpectedHomeworkStatus: если статус работы неизвестен.
     """
+    logging.debug('Начата проверка статуса домашней работы')
+
     if 'homework_name' not in homework:
         raise KeyError('В ответе API отсутствует ключ "homework_name"')
 
@@ -167,6 +178,7 @@ def parse_status(homework: dict) -> str:
         )
 
     verdict = HOMEWORK_VERDICTS[status]
+    logging.debug('Проверка статуса домашней работы успешно завершена')
     return f'Изменился статус проверки работы "{homework_name}". {verdict}'
 
 
