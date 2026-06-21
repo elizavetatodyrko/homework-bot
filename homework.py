@@ -68,7 +68,8 @@ def send_message(bot, message: str) -> None:
     try:
         bot.send_message(TELEGRAM_CHAT_ID, message)
         logging.debug('Бот отправил сообщение: "%s"', message)
-    except (telebot.apihelper.ApiException, requests.RequestException) as error:
+    except (telebot.apihelper.ApiException,
+            requests.RequestException) as error:
         raise TelegramSendMessageError(
             f'Сбой при отправке сообщения в Telegram: {error}'
         ) from error
