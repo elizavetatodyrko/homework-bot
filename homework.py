@@ -68,8 +68,7 @@ def send_message(bot, message: str) -> None:
     try:
         bot.send_message(TELEGRAM_CHAT_ID, message)
         logging.debug('Бот отправил сообщение: "%s"', message)
-    except (telebot.apihelper.ApiException,
-            requests.RequestException) as error:
+    except (telebot.apihelper.ApiException, requests.RequestException) as error:
         raise TelegramSendMessageError(
             f'Сбой при отправке сообщения в Telegram: {error}'
         ) from error
@@ -131,7 +130,7 @@ def check_response(response: dict) -> list:
 
     if not isinstance(response, dict):
         raise TypeError(
-            f'Ответ API должен быть словарём, '
+            'Ответ API должен быть словарём, '
             f'получен {type(response).__name__}'
         )
 
@@ -141,7 +140,7 @@ def check_response(response: dict) -> list:
     homeworks = response['homeworks']
     if not isinstance(homeworks, list):
         raise TypeError(
-            f'Значение "homeworks" должно быть списком, '
+            'Значение "homeworks" должно быть списком, '
             f'получен {type(homeworks).__name__}'
         )
 
@@ -169,6 +168,8 @@ def parse_status(homework: dict) -> str:
 
     if 'status' not in homework:
         raise KeyError('В ответе API отсутствует ключ "status"')
+
+    homework_name = homework['homework_name']
 
     homework_name = homework['homework_name']
     status = homework['status']
